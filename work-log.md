@@ -48,3 +48,5 @@
 2026-12-08T01:51:38+09:00 / assets/audio/audio.js 경로 연결 및 assets/audio/bgm.mp3 배경음악 추가 / js/scenes/StartScene.js, js/scenes/GameScene.js, js/scenes/ResultScene.js / 씬들의 효과음 import를 ../../assets/audio/audio.js로 통일하고, StartScene에서 bgm.mp3를 로드해 첫 터치·클릭 이후 볼륨 0.3으로 반복 재생
 
 2026-12-08T01:53:54+09:00 / 열매 획득 시 체력 +5 증가 및 CREDITS.md 생성 / js/scenes/GameScene.js, CREDITS.md / collectBerry()에서 열매 획득 시 체력 +5 추가, assets/images 21종과 assets/audio 2종을 정리한 CREDITS.md 작성
+
+2026-12-08T02:13:46+09:00 / 열매 수량 누적 없이 획득 시 체력만 회복하도록 요구사항 정리 / spec.md, tasks.md, prompt.txt, work-log.md / 현재 코드가 이미 열매를 수량으로 세지 않고 획득 시 체력 +5만 적용하므로 동작은 유지하고 명세와 작업 기준을 실제 구현 및 요청에 맞춤

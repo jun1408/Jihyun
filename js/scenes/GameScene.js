@@ -78,8 +78,8 @@ export default class GameScene extends Phaser.Scene {
     if (!this.dayText || !this.resourceText) return;
     const timeLabel = this.gameState.isNight ? '밤' : '낮';
     this.dayText.setText(`${this.gameState.day}/${MAX_DAYS}일차 · ${timeLabel}`);
-    const { health, wood, blocks, berries } = this.gameState;
-    this.resourceText.setText(`체력 ${health}  나무 ${wood}  블록 ${blocks}  열매 ${berries}`);
+    const { health, wood, blocks } = this.gameState;
+    this.resourceText.setText(`체력 ${health}  나무 ${wood}  블록 ${blocks}`);
   }
 
   handleDayNightCycle() {
@@ -230,10 +230,9 @@ export default class GameScene extends Phaser.Scene {
           this.berrySprite = null;
         }
         this.gameState.berryOnGround = false;
-        this.gameState.berries += 1;
         this.gameState.health += 5;
         this.updateStatusBar();
-        this.showToast('열매 +1 · 체력 +5');
+        this.showToast('체력 +5');
 
         this.tweens.add({
           targets: this.observerPlayer,

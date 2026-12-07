@@ -9,7 +9,6 @@ export default class GameState {
     this.defense = 0;
     this.wood = 0;
     this.blocks = 0;
-    this.berries = 0;
     this.berryOnGround = false;
     this.selectedDirection = null;
     this.currentEncounter = null;
