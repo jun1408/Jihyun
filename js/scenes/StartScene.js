@@ -20,25 +20,56 @@ export default class StartScene extends Phaser.Scene {
   create() {
     this.cameras.main.setBackgroundColor(COLORS.sky);
     this.add.image(270, 480, MAPS[0].observerDay).setDisplaySize(540, 960);
-    this.add.rectangle(270, 232, 480, 260, COLORS.sky, 0.88)
-      .setStrokeStyle(5, COLORS.earth);
-    this.add.image(126, 650, ASSETS.baseCamp).setScale(0.34);
-    this.add.image(430, 650, ASSETS.playerObserver).setScale(0.34);
 
-    this.add.text(270, 292, '떡 하나 주면\n안 잡아먹지', {
+    // 제목 카드 (네모칸 안에 제목과 부제 배치)
+    const titleBox = this.add.graphics();
+    titleBox.fillStyle(COLORS.sky, 0.92);
+    titleBox.fillRoundedRect(40, 84, 460, 224, 20);
+    titleBox.lineStyle(5, COLORS.earth, 1);
+    titleBox.strokeRoundedRect(40, 84, 460, 224, 20);
+
+    this.add.text(270, 164, '떡 하나 주면\n안 잡아먹지', {
       align: 'center',
       color: '#243A5E',
       fontFamily: 'Pretendard, sans-serif',
-      fontSize: '32px',
+      fontSize: '34px',
       fontStyle: 'bold',
       lineSpacing: 8,
     }).setOrigin(0.5);
 
-    this.add.text(270, 410, '세 산을 지키고 집을 완성하세요', {
+    this.add.text(270, 256, '10일간 숲을 지키고\n4개의 벽을 완성해 집을 만드세요!', {
+      align: 'center',
+      color: '#9A633F',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '17px',
+      fontStyle: 'bold',
+      lineSpacing: 6,
+    }).setOrigin(0.5);
+
+    // 사용 설명서 칸
+    const manualBox = this.add.graphics();
+    manualBox.fillStyle(COLORS.sky, 0.9);
+    manualBox.fillRoundedRect(40, 332, 460, 180, 18);
+    manualBox.lineStyle(4, COLORS.earth, 1);
+    manualBox.strokeRoundedRect(40, 332, 460, 180, 18);
+
+    this.add.text(270, 368, '사용 설명서', {
+      color: '#243A5E',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '20px',
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+
+    this.add.text(270, 434, '게임 방법 안내가 들어갈 자리입니다.', {
+      align: 'center',
       color: '#9A633F',
       fontFamily: 'Pretendard, sans-serif',
       fontSize: '16px',
+      lineSpacing: 6,
     }).setOrigin(0.5);
+
+    this.add.image(126, 620, ASSETS.baseCamp).setScale(0.32);
+    this.add.image(430, 620, ASSETS.playerObserver).setScale(0.32);
 
     this.createStartButton();
   }

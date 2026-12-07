@@ -43,7 +43,7 @@ export default class GameScene extends Phaser.Scene {
       callback: () => this.handleDayNightCycle(),
     });
     this.time.addEvent({
-      delay: 25000,
+      delay: 20000,
       loop: true,
       callback: () => this.spawnRandomEncounter(),
     });
@@ -293,7 +293,7 @@ export default class GameScene extends Phaser.Scene {
     this.addBackground(encounter.isNight ? this.map.actionNight : this.map.actionDay);
     this.addViewTitle(`${DIRECTIONS[encounter.direction].label} · ${encounter.enemyName} 출현`);
 
-    const stats = this.combatSystem.getEnemyStats(encounter.enemyKey);
+    const stats = this.combatSystem.getEnemyStats(encounter.enemyKey, this.gameState.stage);
     let enemyHp = stats.hp;
     let remainingMs = stats.timeLimitMs;
     let combatEnded = false;

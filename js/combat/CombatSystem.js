@@ -9,9 +9,14 @@ const FAIL_DAMAGE = 30;
 const DEFENSE_STEP = 3;
 
 export default class CombatSystem {
-  /** Return initial HP and battle time limit for an enemy key. */
-  getEnemyStats(enemyKey) {
-    return ENEMY_STATS[enemyKey] ?? { hp: 3, timeLimitMs: 4500 };
+  /** Return initial HP and battle time limit scaled by stage (map). */
+  getEnemyStats(enemyKey, stage = 1) {
+    const base = ENEMY_STATS[enemyKey] ?? { hp: 3, timeLimitMs: 4500 };
+    const stageBonus = Math.max(0, stage - 1);
+    return {
+      hp: base.hp + stageBonus,
+      timeLimitMs: base.timeLimitMs,
+    };
   }
 
   /** Apply combat win: take reduced damage and increase defense by 3. */
