@@ -51,13 +51,22 @@
         await import("./js/main.js");
       }
 
-      async function start() {
-        if (window.top === window.self) {
-          signalReady("onestore:ready");
-          await loadGameScripts();
-          return;
-        }
+      function showStartupError(error) {
+        console.error(
+          "ONE store initializeAsync failed.",
+          error && error.reason,
+          error && error.message,
+          error,
+        );
+        const gameRoot = document.getElementById("game");
+        gameRoot.textContent = "원스토어 게임 초기화에 실패했습니다.";
+        gameRoot.setAttribute("role", "alert");
+        gameRoot.style.color = "#F6E7B5";
+        gameRoot.style.fontFamily = "sans-serif";
+        gameRoot.style.fontSize = "22px";
+      }
 
+      async function start() {
         let sdk;
         try {
           const { createSDK } = await import(SDK_URL);
@@ -72,26 +81,29 @@
         sdk.on("pause", () => {
           document.dispatchEvent(new Event("onestore:pause"));
         });
-        sdk.on("resume", () => {
-          document.dispatchEvent(new Event("onestore:resume"));
+        sdk.on("resume", (event) => {
+          document.dispatchEvent(new CustomEvent("onestore:resume", { detail: event }));
         });
-        window._oneStoreSDK = sdk;
 
         await loadGameScripts();
 
+        let info;
         try {
-          const info = await sdk.initializeAsync();
-          if (info.err) {
-            delete window._oneStoreSDK;
-            signalReady("onestore:ready");
-            return;
-          }
-          signalReady("onestore:init");
+          info = await sdk.initializeAsync();
         } catch (error) {
-          console.error("ONE store initializeAsync failed; starting without SDK.", error);
-          delete window._oneStoreSDK;
-          signalReady("onestore:ready");
+          showStartupError(error);
+          return;
         }
+
+        if (info.err) {
+          console.warn("ONE store SDK is unsupported in this environment.", info.err);
+          signalReady("onestore:ready");
+          return;
+        }
+
+        window._oneStoreSDK = sdk;
+        window._oneStoreRingerSilent = info.ringerSilent;
+        signalReady("onestore:init");
       }
 
       start().catch((error) => {

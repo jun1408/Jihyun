@@ -25,8 +25,12 @@ document.addEventListener('onestore:pause', () => {
   game.scene.getScenes(true).forEach((s) => s.scene.pause());
   game.sound.pauseAll();
 });
-document.addEventListener('onestore:resume', () => {
+document.addEventListener('onestore:resume', (event) => {
   if (!game) return;
+  const ringerSilent = event.detail && event.detail.ringerSilent;
+  if (typeof ringerSilent === 'boolean') {
+    game.sound.mute = ringerSilent;
+  }
   game.scene.getScenes(true).forEach((s) => s.scene.resume());
   game.sound.resumeAll();
 });

@@ -27,6 +27,10 @@ export default class StartScene extends Phaser.Scene {
   }
 
   create() {
+    if (typeof window._oneStoreRingerSilent === 'boolean') {
+      this.sound.mute = window._oneStoreRingerSilent;
+    }
+
     const sdk = window._oneStoreSDK;
     if (!sdk) {
       this.createStartScreen();
