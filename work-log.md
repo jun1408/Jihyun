@@ -26,3 +26,5 @@
 2026-12-08T00:09:14+09:00 / Live Server 및 GitHub Pages 빈 화면(이벤트 타이밍) 수정 / index.html, js/main.js / js/main.js 로드 전에 onestore:ready/init 이벤트가 먼저 발송되던 레이스 컨디션 해결: window.ONEStoreReady·window._oneStoreSDK 플래그 확인 후 즉시 boot() 실행 및 중복 실행 방지 가드 추가
 
 2026-12-08T00:16:46+09:00 / 방향 라벨·30초 낮/밤 전환·랜덤 동물·나무 3개→블록 1개·왼쪽 아래 나무 열매 드롭 및 이동 획득 구현 / spec.md, js/state/GameState.js, js/scenes/GameScene.js / spec.md 규칙에 나무 3개→블록 1개 제작 반영, GameState에 wood·isNight·walls·currentEncounter·berryOnGround 상태 추가, GameScene에 30초 주기 낮/밤 전환·랜덤 동물 출현·열매 이동 획득 및 블록 소모 건축 적용
+
+2026-12-08T00:23:22+09:00 / 낮밤 20초·나무 30% 드롭·5일 생존 조건·자동 방향별 전투 전환 / spec.md, tasks.md, js/state/GameState.js, js/scenes/GameScene.js / 명세·작업목록 5일 생존으로 통일, 낮밤 주기 20초, 나무 클릭 30:70 확률 드롭, 전투화면 보기 버튼 제거 후 15초마다 랜덤 방향·동물 출현 시 자동 전투 화면 진입

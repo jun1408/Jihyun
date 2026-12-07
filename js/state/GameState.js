@@ -1,3 +1,5 @@
+const SURVIVAL_DAYS = 5;
+
 export default class GameState {
   constructor(stage) {
     this.stage = Phaser.Math.Clamp(stage, 1, 3);
@@ -25,6 +27,11 @@ export default class GameState {
     if (!this.isNight) {
       this.day += 1;
     }
+  }
+
+  /** Return true once the player has survived enough days to build walls. */
+  canBuild() {
+    return this.day >= SURVIVAL_DAYS;
   }
 
   /** Convert 3 wood into 1 block. Returns true if crafted. */

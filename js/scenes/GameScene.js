@@ -38,9 +38,14 @@ export default class GameScene extends Phaser.Scene {
     this.renderObserver();
     this.createStatusBar();
     this.time.addEvent({
-      delay: 30000,
+      delay: 20000,
       loop: true,
       callback: () => this.handleDayNightCycle(),
+    });
+    this.time.addEvent({
+      delay: 15000,
+      loop: true,
+      callback: () => this.spawnRandomEncounter(),
     });
   }
 
@@ -129,8 +134,6 @@ export default class GameScene extends Phaser.Scene {
     }
 
     this.playerInput.bind(tree, () => {
-      this.gameState.wood += 1;
-      this.updateStatusBar();
       this.tweens.add({
         targets: tree,
         scaleX: 0.37,
@@ -138,12 +141,24 @@ export default class GameScene extends Phaser.Scene {
         duration: 90,
         yoyo: true,
       });
-      if (!this.gameState.berryOnGround && Math.random() < 0.35) {
+      const gotWood = Math.random() < 0.3;
+      const gotBerry = !this.gameState.berryOnGround && Math.random() < 0.35;
+      if (gotWood) {
+        this.gameState.wood += 1;
+        this.updateStatusBar();
+      }
+      if (gotBerry) {
         this.gameState.berryOnGround = true;
         this.spawnBerrySprite();
+      }
+      if (gotWood && gotBerry) {
         this.showToast('나무 +1 · 왼쪽 아래 나무에서 열매가 떨어졌습니다!');
-      } else {
+      } else if (gotWood) {
         this.showToast('나무 +1 (3개 모으면 블록 1개 제작)');
+      } else if (gotBerry) {
+        this.showToast('왼쪽 아래 나무에서 열매가 떨어졌습니다!');
+      } else {
+        this.showToast('나무가 떨어지지 않았습니다');
       }
     });
 
@@ -234,6 +249,21 @@ export default class GameScene extends Phaser.Scene {
     this.viewContainer.add(button);
   }
 
+  spawnRandomEncounter() {
+    if (this.currentView === 'combat') return;
+    const direction = Phaser.Utils.Array.GetRandom(Object.keys(DIRECTIONS));
+    const randomMap = Phaser.Utils.Array.GetRandom(MAPS);
+    this.gameState.selectedDirection = direction;
+    this.gameState.currentEncounter = {
+      direction,
+      enemyKey: randomMap.enemy,
+      enemyName: randomMap.enemyName,
+      isNight: this.gameState.isNight,
+    };
+    this.renderCombat();
+    this.showToast(`${DIRECTIONS[direction].label}에서 ${randomMap.enemyName} 출현!`);
+  }
+
   renderAction() {
     this.currentView = 'action';
     this.resetView();
@@ -243,31 +273,23 @@ export default class GameScene extends Phaser.Scene {
     this.addViewTitle(`${DIRECTIONS[this.gameState.selectedDirection].label} 방향`);
     this.addBackButton(() => this.renderObserver());
 
-    const combatButton = this.createButton(270, 760, 340, 76, '전투 화면 보기', () => {
-      const randomMap = Phaser.Utils.Array.GetRandom(MAPS);
-      this.gameState.currentEncounter = {
-        enemyKey: randomMap.enemy,
-        enemyName: randomMap.enemyName,
-        isNight: this.gameState.isNight,
-      };
-      this.renderCombat();
-    }, true);
-    const buildButton = this.createButton(270, 850, 340, 76, '벽 건축 화면 보기', () => {
+    const buildButton = this.createButton(270, 810, 340, 76, '벽 건축 화면 보기', () => {
       this.renderBuilding();
-    });
-    this.viewContainer.add([combatButton, buildButton]);
+    }, true);
+    this.viewContainer.add(buildButton);
   }
 
   renderCombat() {
     this.currentView = 'combat';
     this.resetView();
     const encounter = this.gameState.currentEncounter ?? {
+      direction: this.gameState.selectedDirection ?? 'up',
       enemyKey: this.map.enemy,
       enemyName: this.map.enemyName,
       isNight: this.gameState.isNight,
     };
     this.addBackground(encounter.isNight ? this.map.actionNight : this.map.actionDay);
-    this.addViewTitle(`${encounter.enemyName} 출현`);
+    this.addViewTitle(`${DIRECTIONS[encounter.direction].label} · ${encounter.enemyName} 출현`);
 
     const enemyScale = encounter.enemyKey === 'enemy-tiger' ? 0.62 : 0.58;
     const enemy = this.add.image(270, 410, encounter.enemyKey).setScale(enemyScale);
@@ -285,7 +307,7 @@ export default class GameScene extends Phaser.Scene {
       this.time.delayedCall(150, () => sword.setTexture(ASSETS.swordReady).setScale(0.5));
     });
     this.viewContainer.add([enemy, sword, guide, attackZone]);
-    this.addBackButton(() => this.renderAction());
+    this.addBackButton(() => this.renderObserver());
   }
 
   renderBuilding() {
@@ -293,10 +315,14 @@ export default class GameScene extends Phaser.Scene {
     this.resetView();
     const direction = this.gameState.selectedDirection;
     const wallSlots = this.gameState.walls[direction];
+    const canBuild = this.gameState.canBuild();
     this.addBackground(this.gameState.isNight ? this.map.actionNight : this.map.actionDay);
     this.addViewTitle(`${DIRECTIONS[direction].label} 벽`);
 
-    const guide = this.add.text(270, 210, '보유 블록으로 빈 벽 칸을 채우세요', {
+    const guideMessage = canBuild
+      ? '보유 블록으로 빈 벽 칸을 채우세요'
+      : `5일 생존 후 건축할 수 있습니다 (현재 ${this.gameState.day}일차)`;
+    const guide = this.add.text(270, 210, guideMessage, {
       color: '#243A5E',
       backgroundColor: '#F6E7B5',
       fontFamily: 'Pretendard, sans-serif',
@@ -312,6 +338,10 @@ export default class GameScene extends Phaser.Scene {
           .setDisplaySize(92, 46)
           .setAlpha(wallSlots[index] ? 1 : 0.28);
         this.playerInput.bind(block, () => {
+          if (!this.gameState.canBuild()) {
+            this.showToast(`5일차부터 건축할 수 있습니다 (현재 ${this.gameState.day}일차)`);
+            return;
+          }
           if (wallSlots[index]) {
             this.showToast('이미 블록이 설치된 칸입니다');
             return;
