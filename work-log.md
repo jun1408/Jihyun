@@ -52,3 +52,5 @@
 2026-12-08T02:13:46+09:00 / 열매 수량 누적 없이 획득 시 체력만 회복하도록 요구사항 정리 / spec.md, tasks.md, prompt.txt, work-log.md / 현재 코드가 이미 열매를 수량으로 세지 않고 획득 시 체력 +5만 적용하므로 동작은 유지하고 명세와 작업 기준을 실제 구현 및 요청에 맞춤
 
 2026-12-08T02:22:22+09:00 / 실패 화면에서 남은 병력 표시 제거 / js/scenes/ResultScene.js, tasks.md, prompt.txt, work-log.md / 요청한 출시 항목은 spec.md 맨 아래에 이미 있어 유지하고 성공 화면은 그대로 두면서 실패 화면에서만 남은 병력을 숨김
+
+2026-12-08T02:24:11+09:00 / 원스토어 웹게임 SDK 기본 연동 구현 / index.html, js/main.js, js/scenes/StartScene.js, prompt.txt, work-log.md / SDK를 Phaser와 게임 코드보다 먼저 로드하고 초기화 err의 일반 브라우저 분기, 실제 에셋 로딩 진행률, 로딩 완료 후 startGameAsync 및 pause/resume 처리를 연결하고 광고·결제는 추가하지 않음

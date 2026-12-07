@@ -15,11 +15,38 @@ export default class StartScene extends Phaser.Scene {
   }
 
   preload() {
+    const sdk = window._oneStoreSDK;
+    if (sdk) {
+      sdk.setLoadingProgress(0);
+      this.load.on('progress', (progress) => {
+        sdk.setLoadingProgress(Math.floor(progress * 100));
+      });
+    }
     preloadImages(this);
     this.load.audio('bgm', 'assets/audio/bgm.mp3');
   }
 
   create() {
+    const sdk = window._oneStoreSDK;
+    if (!sdk) {
+      this.createStartScreen();
+      return;
+    }
+
+    sdk.setLoadingProgress(100);
+    sdk.startGameAsync()
+      .then(() => this.createStartScreen())
+      .catch((error) => {
+        console.error('ONE store startGameAsync failed.', error);
+        this.add.text(270, 480, '게임을 시작하지 못했습니다.', {
+          color: '#F6E7B5',
+          fontFamily: 'Pretendard, sans-serif',
+          fontSize: '22px',
+        }).setOrigin(0.5);
+      });
+  }
+
+  createStartScreen() {
     this.cameras.main.setBackgroundColor(COLORS.sky);
     this.add.image(270, 480, MAPS[0].observerDay).setDisplaySize(540, 960);
 
