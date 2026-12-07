@@ -18,8 +18,11 @@ function createGame() {
 }
 
 let game = null;
+let booted = false;
 
 function boot() {
+  if (booted) return;
+  booted = true;
   const sdk = window._oneStoreSDK; // 원스토어 앱일 때만 존재
 
   if (sdk) {
@@ -53,6 +56,10 @@ function boot() {
   });
 }
 
-// onestore:ready = 일반 브라우저, onestore:init = 원스토어 앱
-document.addEventListener('onestore:ready', boot, { once: true });
-document.addEventListener('onestore:init', boot, { once: true });
+// 이미 SDK/브라우저 준비가 끝났으면 즉시 실행, 아니면 이벤트 대기
+if (window.ONEStoreReady || window._oneStoreSDK) {
+  boot();
+} else {
+  document.addEventListener('onestore:ready', boot, { once: true });
+  document.addEventListener('onestore:init', boot, { once: true });
+}

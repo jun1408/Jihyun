@@ -30,43 +30,42 @@
       function startWithoutSdk() {
         if (window.ONEStoreReady) return;
         window.ONEStoreReady = true;
-        // setTimeout(0): main.js 리스너 등록이 끝난 뒤 발송
-        setTimeout(() => document.dispatchEvent(new Event("onestore:ready")), 0);
+        document.dispatchEvent(new Event("onestore:ready"));
       }
 
-      // 동적 import: CDN 로드 실패(로컬/네트워크 없음)도 .catch()로 처리
-      import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js")
-        .then(({ createSDK }) => {
-          const sdk = createSDK();
+      if (window.top === window.self) {
+        // iframe 외부(GitHub Pages, Live Server) → SDK 없이 바로 시작
+        startWithoutSdk();
+      } else {
+        // iframe 내부 → 원스토어 앱일 수 있으므로 SDK 로드 시도
+        import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js")
+          .then(({ createSDK }) => {
+            const sdk = createSDK();
 
-          // 라이프사이클 — initializeAsync 이전에 등록
-          sdk.on("pause", () => {
-            document.dispatchEvent(new Event("onestore:pause"));
-          });
-          sdk.on("resume", () => {
-            document.dispatchEvent(new Event("onestore:resume"));
-          });
-          sdk.on("exit", () => {});
+            sdk.on("pause", () => {
+              document.dispatchEvent(new Event("onestore:pause"));
+            });
+            sdk.on("resume", () => {
+              document.dispatchEvent(new Event("onestore:resume"));
+            });
+            sdk.on("exit", () => {});
 
-          // 원스토어 앱 외부(GitHub Pages 등)에서 initializeAsync가
-          // 응답 없이 멈추는 경우를 대비해 3초 타임아웃
-          const timeout = new Promise((resolve) =>
-            setTimeout(() => resolve({ err: 'timeout' }), 3000)
-          );
-          Promise.race([sdk.initializeAsync(), timeout])
-            .then((info) => {
-              if (info.err) {
-                // 원스토어 앱 외부(일반 브라우저) → SDK 없이 바로 시작
-                startWithoutSdk();
-                return;
-              }
-              // 원스토어 앱 내부
-              window._oneStoreSDK = sdk;
-              setTimeout(() => document.dispatchEvent(new Event("onestore:init")), 0);
-            })
-            .catch(() => startWithoutSdk());
-        })
-        .catch(() => startWithoutSdk()); // SDK CDN 로드 실패 → 바로 게임 시작
+            const timeout = new Promise((resolve) =>
+              setTimeout(() => resolve({ err: 'timeout' }), 3000)
+            );
+            Promise.race([sdk.initializeAsync(), timeout])
+              .then((info) => {
+                if (info.err) {
+                  startWithoutSdk();
+                  return;
+                }
+                window._oneStoreSDK = sdk;
+                document.dispatchEvent(new Event("onestore:init"));
+              })
+              .catch(() => startWithoutSdk());
+          })
+          .catch(() => startWithoutSdk());
+      }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   </head>

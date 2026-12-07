@@ -22,3 +22,5 @@
 2026-11-25T16:46:34+09:00 / SDK 로드 실패 시 게임 미시작 버그 수정 / index.html / 정적 import → 동적 import().catch()로 변경: 로컬(Live Server) 환경에서 CDN 접근 불가 시에도 startWithoutSdk() 호출로 게임 정상 시작
 
 2026-11-25T16:54:41+09:00 / GitHub Pages에서 빈 화면 버그 수정 / index.html / initializeAsync가 GitHub Pages(실제 HTTPS)에서 응답 없이 멈추는 현상 → Promise.race()로 3초 타임아웃 추가
+
+2026-12-08T00:09:14+09:00 / Live Server 및 GitHub Pages 빈 화면(이벤트 타이밍) 수정 / index.html, js/main.js / js/main.js 로드 전에 onestore:ready/init 이벤트가 먼저 발송되던 레이스 컨디션 해결: window.ONEStoreReady·window._oneStoreSDK 플래그 확인 후 즉시 boot() 실행 및 중복 실행 방지 가드 추가
