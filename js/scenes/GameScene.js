@@ -1,7 +1,7 @@
 import BuildingSystem from '../building/BuildingSystem.js';
 import CombatSystem from '../combat/CombatSystem.js';
 import PlayerInput from '../input/PlayerInput.js';
-import GameState from '../state/GameState.js';
+import GameState, { MAX_DAYS } from '../state/GameState.js';
 import { ASSETS, MAPS } from '../assets/AssetCatalog.js';
 
 const COLORS = {
@@ -43,7 +43,7 @@ export default class GameScene extends Phaser.Scene {
       callback: () => this.handleDayNightCycle(),
     });
     this.time.addEvent({
-      delay: 15000,
+      delay: 25000,
       loop: true,
       callback: () => this.spawnRandomEncounter(),
     });
@@ -76,20 +76,18 @@ export default class GameScene extends Phaser.Scene {
   updateStatusBar() {
     if (!this.dayText || !this.resourceText) return;
     const timeLabel = this.gameState.isNight ? '밤' : '낮';
-    this.dayText.setText(`${this.gameState.day}일차 · ${timeLabel}`);
+    this.dayText.setText(`${this.gameState.day}/${MAX_DAYS}일차 · ${timeLabel}`);
     const { health, wood, blocks, berries } = this.gameState;
     this.resourceText.setText(`체력 ${health}  나무 ${wood}  블록 ${blocks}  열매 ${berries}`);
   }
 
   handleDayNightCycle() {
     this.gameState.toggleDayNight();
-    this.updateStatusBar();
-    if (!this.gameState.berryOnGround) {
-      this.gameState.berryOnGround = true;
-      if (this.currentView === 'observer') {
-        this.spawnBerrySprite();
-      }
+    if (this.gameState.isTimeUp() && !this.gameState.isAllWallsBuilt()) {
+      this.showResult(false, this.gameState.health);
+      return;
     }
+    this.updateStatusBar();
     if (this.currentView === 'observer' && this.observerBackground) {
       this.observerBackground.setTexture(
         this.gameState.isNight ? this.map.observerNight : this.map.observerDay,
@@ -142,7 +140,7 @@ export default class GameScene extends Phaser.Scene {
         yoyo: true,
       });
       const gotWood = Math.random() < 0.3;
-      const gotBerry = !this.gameState.berryOnGround && Math.random() < 0.35;
+      const gotBerry = !this.gameState.berryOnGround && Math.random() < 0.12;
       if (gotWood) {
         this.gameState.wood += 1;
         this.updateStatusBar();
@@ -291,10 +289,21 @@ export default class GameScene extends Phaser.Scene {
     this.addBackground(encounter.isNight ? this.map.actionNight : this.map.actionDay);
     this.addViewTitle(`${DIRECTIONS[encounter.direction].label} · ${encounter.enemyName} 출현`);
 
+    const hpByEnemy = { 'enemy-rabbit': 3, 'enemy-boar': 4, 'enemy-tiger': 5 };
+    let enemyHp = hpByEnemy[encounter.enemyKey] ?? 3;
+
     const enemyScale = encounter.enemyKey === 'enemy-tiger' ? 0.62 : 0.58;
     const enemy = this.add.image(270, 410, encounter.enemyKey).setScale(enemyScale);
+    const hpText = this.add.text(270, 210, `${encounter.enemyName} 체력: ${enemyHp}`, {
+      color: '#F6E7B5',
+      backgroundColor: '#9A633F',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '18px',
+      fontStyle: 'bold',
+      padding: { x: 14, y: 8 },
+    }).setOrigin(0.5);
     const sword = this.add.image(390, 720, ASSETS.swordReady).setScale(0.5);
-    const guide = this.add.text(270, 820, '화면을 눌러 검을 휘두르세요', {
+    const guide = this.add.text(270, 820, '동물을 처치해야 이동할 수 있습니다 (화면 터치 공격)', {
       color: '#F6E7B5',
       backgroundColor: '#243A5E',
       fontFamily: 'Pretendard, sans-serif',
@@ -303,11 +312,24 @@ export default class GameScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const attackZone = this.add.zone(270, 515, 540, 650);
     this.playerInput.bind(attackZone, () => {
+      if (enemyHp <= 0) return;
       sword.setTexture(ASSETS.swordSwing).setScale(0.5);
       this.time.delayedCall(150, () => sword.setTexture(ASSETS.swordReady).setScale(0.5));
+      enemyHp -= 1;
+      hpText.setText(`${encounter.enemyName} 체력: ${Math.max(enemyHp, 0)}`);
+      this.tweens.add({
+        targets: enemy,
+        alpha: 0.45,
+        duration: 80,
+        yoyo: true,
+      });
+      if (enemyHp <= 0) {
+        this.gameState.currentEncounter = null;
+        this.showToast(`${encounter.enemyName} 처치!`);
+        this.time.delayedCall(250, () => this.renderObserver());
+      }
     });
-    this.viewContainer.add([enemy, sword, guide, attackZone]);
-    this.addBackButton(() => this.renderObserver());
+    this.viewContainer.add([enemy, hpText, sword, guide, attackZone]);
   }
 
   renderBuilding() {
@@ -315,14 +337,10 @@ export default class GameScene extends Phaser.Scene {
     this.resetView();
     const direction = this.gameState.selectedDirection;
     const wallSlots = this.gameState.walls[direction];
-    const canBuild = this.gameState.canBuild();
     this.addBackground(this.gameState.isNight ? this.map.actionNight : this.map.actionDay);
     this.addViewTitle(`${DIRECTIONS[direction].label} 벽`);
 
-    const guideMessage = canBuild
-      ? '보유 블록으로 빈 벽 칸을 채우세요'
-      : `5일 생존 후 건축할 수 있습니다 (현재 ${this.gameState.day}일차)`;
-    const guide = this.add.text(270, 210, guideMessage, {
+    const guide = this.add.text(270, 210, '10일 안에 네 방향 벽을 모두 완성하세요', {
       color: '#243A5E',
       backgroundColor: '#F6E7B5',
       fontFamily: 'Pretendard, sans-serif',
@@ -338,10 +356,6 @@ export default class GameScene extends Phaser.Scene {
           .setDisplaySize(92, 46)
           .setAlpha(wallSlots[index] ? 1 : 0.28);
         this.playerInput.bind(block, () => {
-          if (!this.gameState.canBuild()) {
-            this.showToast(`5일차부터 건축할 수 있습니다 (현재 ${this.gameState.day}일차)`);
-            return;
-          }
           if (wallSlots[index]) {
             this.showToast('이미 블록이 설치된 칸입니다');
             return;
@@ -354,7 +368,18 @@ export default class GameScene extends Phaser.Scene {
           wallSlots[index] = true;
           block.setAlpha(1);
           this.updateStatusBar();
-          this.showToast('벽에 블록을 설치했습니다');
+          if (this.gameState.isAllWallsBuilt()) {
+            if (this.gameState.stage < 3) {
+              this.showToast(`${this.map.name} 벽 완성! 다음 맵으로 이동합니다`);
+              this.time.delayedCall(400, () => {
+                this.scene.start('GameScene', { stage: this.gameState.stage + 1 });
+              });
+            } else {
+              this.showResult(true, this.gameState.health);
+            }
+          } else {
+            this.showToast('벽에 블록을 설치했습니다');
+          }
         });
         this.viewContainer.add(block);
       }

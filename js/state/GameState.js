@@ -1,4 +1,4 @@
-const SURVIVAL_DAYS = 5;
+export const MAX_DAYS = 10;
 
 export default class GameState {
   constructor(stage) {
@@ -9,7 +9,7 @@ export default class GameState {
     this.wood = 0;
     this.blocks = 0;
     this.berries = 0;
-    this.berryOnGround = true;
+    this.berryOnGround = false;
     this.hasSword = false;
     this.selectedDirection = null;
     this.currentEncounter = null;
@@ -29,9 +29,14 @@ export default class GameState {
     }
   }
 
-  /** Return true once the player has survived enough days to build walls. */
-  canBuild() {
-    return this.day >= SURVIVAL_DAYS;
+  /** Return true when all four walls have every block slot filled. */
+  isAllWallsBuilt() {
+    return Object.values(this.walls).every((slots) => slots.every(Boolean));
+  }
+
+  /** Return true if the 10-day deadline has passed without finishing all walls. */
+  isTimeUp() {
+    return this.day > MAX_DAYS;
   }
 
   /** Convert 3 wood into 1 block. Returns true if crafted. */
