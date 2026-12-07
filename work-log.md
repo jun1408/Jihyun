@@ -42,3 +42,5 @@
 2026-12-08T01:13:16+09:00 / 사용 설명서 칸 축소 및 Web Audio API 효과음 모듈 생성 / js/scenes/StartScene.js, js/assets/audio.js / 사용 설명서 박스 크기 축소(340x108), 게임 코드 연동 없이 Web Audio API 기반 3종 효과음(나뭇잎 2초·대치 5초·클릭 0.1초) 모듈 생성
 
 2026-12-08T01:16:18+09:00 / 효과음 볼륨 0.5·반복 효과음 피치 변동·각 씬 연동 / js/assets/audio.js, js/scenes/StartScene.js, js/scenes/GameScene.js, js/scenes/ResultScene.js / MASTER_VOLUME 0.5 적용 및 나무·전투 효과음에 미세 피치 변동 추가(버튼음은 피치 고정), 모든 효과음 재생 코드를 audio.js에 모으고 각 씬의 나무 클릭·전투 대치·버튼 클릭 시점에 연결
+
+2026-12-08T01:20:00+09:00 / 전투 10초·반격 빈도 상향, 동물 15초 출현, tasks.md 미완료 항목 제거 / js/combat/CombatSystem.js, js/scenes/GameScene.js, tasks.md / 전투 제한 시간 10초·동물 체력(6/9/12)·공격 주기(1.2s/1.0s/0.85s) 조정, 동물 출현 주기 15초로 변경, tasks.md에서 미완료 항목([ ]) 제거

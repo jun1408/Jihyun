@@ -1,8 +1,8 @@
 const ENEMY_STATS = {
-  // 토끼(약함), 멧돼지(비슷함), 호랑이(강함)
-  'enemy-rabbit': { hp: 3, attack: 3, attackIntervalMs: 1800, timeLimitMs: 4500 },
-  'enemy-boar': { hp: 5, attack: 7, attackIntervalMs: 1400, timeLimitMs: 5000 },
-  'enemy-tiger': { hp: 7, attack: 12, attackIntervalMs: 1100, timeLimitMs: 5500 },
+  // 토끼(약함), 멧돼지(비슷함), 호랑이(강함) — 10초 내외 전투 및 적극적 반격
+  'enemy-rabbit': { hp: 6, attack: 3, attackIntervalMs: 1200, timeLimitMs: 10000 },
+  'enemy-boar': { hp: 9, attack: 6, attackIntervalMs: 1000, timeLimitMs: 10000 },
+  'enemy-tiger': { hp: 12, attack: 10, attackIntervalMs: 850, timeLimitMs: 10000 },
 };
 
 const WIN_BASE_DAMAGE = 10;

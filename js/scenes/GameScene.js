@@ -44,7 +44,7 @@ export default class GameScene extends Phaser.Scene {
       callback: () => this.handleDayNightCycle(),
     });
     this.time.addEvent({
-      delay: 20000,
+      delay: 15000,
       loop: true,
       callback: () => this.spawnRandomEncounter(),
     });
