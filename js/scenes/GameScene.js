@@ -231,8 +231,9 @@ export default class GameScene extends Phaser.Scene {
         }
         this.gameState.berryOnGround = false;
         this.gameState.berries += 1;
+        this.gameState.health += 5;
         this.updateStatusBar();
-        this.showToast('열매 +1');
+        this.showToast('열매 +1 · 체력 +5');
 
         this.tweens.add({
           targets: this.observerPlayer,
