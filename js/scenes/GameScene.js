@@ -3,7 +3,7 @@ import CombatSystem from '../combat/CombatSystem.js';
 import PlayerInput from '../input/PlayerInput.js';
 import GameState, { MAX_DAYS } from '../state/GameState.js';
 import { ASSETS, MAPS } from '../assets/AssetCatalog.js';
-import { playButtonClick, playCombatSolemn, playLeafRustle } from '../assets/audio.js';
+import { playButtonClick, playCombatSolemn, playLeafRustle } from '../../assets/audio/audio.js';
 
 const COLORS = {
   forest: 0x5fa85b,

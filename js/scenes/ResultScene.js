@@ -1,4 +1,4 @@
-import { playButtonClick } from '../assets/audio.js';
+import { playButtonClick } from '../../assets/audio/audio.js';
 
 export default class ResultScene extends Phaser.Scene {
   constructor() {

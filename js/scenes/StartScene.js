@@ -1,5 +1,5 @@
 import { ASSETS, MAPS, preloadImages } from '../assets/AssetCatalog.js';
-import { playButtonClick } from '../assets/audio.js';
+import { playButtonClick } from '../../assets/audio/audio.js';
 
 const COLORS = {
   forest: 0x5fa85b,
@@ -16,6 +16,7 @@ export default class StartScene extends Phaser.Scene {
 
   preload() {
     preloadImages(this);
+    this.load.audio('bgm', 'assets/audio/bgm.mp3');
   }
 
   create() {
@@ -80,6 +81,15 @@ export default class StartScene extends Phaser.Scene {
     this.add.image(430, 620, ASSETS.playerObserver).setScale(0.32);
 
     this.createStartButton();
+
+    this.input.once('pointerdown', () => {
+      const existing = this.sound.get('bgm');
+      if (!existing) {
+        this.sound.add('bgm', { loop: true, volume: 0.3 }).play();
+      } else if (!existing.isPlaying) {
+        existing.play();
+      }
+    });
   }
 
   openManualModal() {
