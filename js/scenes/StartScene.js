@@ -46,32 +46,96 @@ export default class StartScene extends Phaser.Scene {
       lineSpacing: 6,
     }).setOrigin(0.5);
 
-    // 사용 설명서 칸
+    // 사용 설명서 칸 (누르면 설명서 화면 표시)
     const manualBox = this.add.graphics();
     manualBox.fillStyle(COLORS.sky, 0.9);
     manualBox.fillRoundedRect(40, 332, 460, 180, 18);
     manualBox.lineStyle(4, COLORS.earth, 1);
     manualBox.strokeRoundedRect(40, 332, 460, 180, 18);
 
-    this.add.text(270, 368, '사용 설명서', {
+    this.add.text(270, 376, '사용 설명서', {
       color: '#243A5E',
       fontFamily: 'Pretendard, sans-serif',
-      fontSize: '20px',
+      fontSize: '22px',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    this.add.text(270, 434, '게임 방법 안내가 들어갈 자리입니다.', {
+    this.add.text(270, 440, '눌러서 게임 방법 보기', {
       align: 'center',
       color: '#9A633F',
       fontFamily: 'Pretendard, sans-serif',
-      fontSize: '16px',
-      lineSpacing: 6,
+      fontSize: '17px',
+      fontStyle: 'bold',
     }).setOrigin(0.5);
+
+    const manualZone = this.add.zone(270, 422, 460, 180)
+      .setInteractive({ useHandCursor: true });
+    manualZone.on('pointerdown', () => this.openManualModal());
 
     this.add.image(126, 620, ASSETS.baseCamp).setScale(0.32);
     this.add.image(430, 620, ASSETS.playerObserver).setScale(0.32);
 
     this.createStartButton();
+  }
+
+  openManualModal() {
+    if (this.manualOverlay) return;
+    const overlay = this.add.container(0, 0).setDepth(30);
+    const dimmer = this.add.rectangle(270, 480, 540, 960, COLORS.night, 0.72)
+      .setInteractive();
+    const card = this.add.graphics();
+    card.fillStyle(COLORS.sky, 1);
+    card.fillRoundedRect(32, 160, 476, 600, 22);
+    card.lineStyle(5, COLORS.earth, 1);
+    card.strokeRoundedRect(32, 160, 476, 600, 22);
+
+    const heading = this.add.text(270, 214, '사용 설명서', {
+      color: '#243A5E',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '28px',
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+
+    const manualText = [
+      '1. 동물과 나오면 대치해야 하며, 질 때마다 체력이 30씩 감소합니다. 이기면 능력치를 얻게 됩니다.',
+      '',
+      '2. 한 그루의 나무에서 떨어지는 열매로 체력을 보충할 수 있습니다.',
+      '',
+      '3. 나무를 클릭하면 나무가 떨어지고, 3개의 나무를 모으면 벽돌 1개를 완성할 수 있습니다.',
+    ].join('\n');
+
+    const body = this.add.text(270, 430, manualText, {
+      color: '#243A5E',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '19px',
+      lineSpacing: 10,
+      wordWrap: { width: 412 },
+    }).setOrigin(0.5);
+
+    const closeBg = this.add.graphics();
+    closeBg.fillStyle(COLORS.earth, 1);
+    closeBg.fillRoundedRect(160, 666, 220, 64, 16);
+    closeBg.fillStyle(COLORS.orange, 1);
+    closeBg.fillRoundedRect(160, 660, 220, 64, 16);
+    closeBg.lineStyle(4, COLORS.earth, 1);
+    closeBg.strokeRoundedRect(160, 660, 220, 64, 16);
+
+    const closeLabel = this.add.text(270, 692, '닫기', {
+      color: '#F6E7B5',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '20px',
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+
+    const closeZone = this.add.zone(270, 692, 220, 64)
+      .setInteractive({ useHandCursor: true });
+    closeZone.on('pointerdown', () => {
+      overlay.destroy(true);
+      this.manualOverlay = null;
+    });
+
+    overlay.add([dimmer, card, heading, body, closeBg, closeLabel, closeZone]);
+    this.manualOverlay = overlay;
   }
 
   createStartButton() {

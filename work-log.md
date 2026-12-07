@@ -36,3 +36,5 @@
 2026-12-08T00:39:36+09:00 / 검 제작 제거 및 전투 승패·체력/능력치 시스템 구현 / spec.md, tasks.md, js/state/GameState.js, js/combat/CombatSystem.js, js/scenes/GameScene.js / 명세·작업목록·상태에서 검 제작 제거, CombatSystem에 패배 시 체력 -30 및 승리 시 체력 -10(이후 승리마다 방어력 +3으로 피해 3씩 감소) 로직 구현, GameScene에 전투 제한 시간 타이머 및 체력 0 이하 실패 처리 연결
 
 2026-12-08T00:48:14+09:00 / 첫 화면 제목·부제·사용 설명서 칸 배치, 동물 출현 20초, 맵별 동물 강도 차등 구현 / js/scenes/StartScene.js, js/combat/CombatSystem.js, js/scenes/GameScene.js, tasks.md / StartScene 둥근 카드 내 제목·안내 문구 정렬 및 사용 설명서 카드 추가, 동물 출현 주기 20초로 조정, 다음 미완료 task(맵별 동물 강도 차등) 구현 및 tasks.md 체크
+
+2026-12-08T00:56:48+09:00 / 동물 반격(토끼 약함·맷돼지 비슷·호랑이 강함) 및 사용 설명서 팝업 화면 구현 / js/combat/CombatSystem.js, js/scenes/GameScene.js, js/scenes/StartScene.js / CombatSystem에 동물별 체력·공격력·공격 주기 정의 및 GameScene 전투 중 실시간 반격 타이머·연출 추가, StartScene 사용 설명서 칸 클릭 시 요청 문구 3항목 팝업 표시 및 닫기 기능 구현

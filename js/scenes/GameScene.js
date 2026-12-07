@@ -105,6 +105,10 @@ export default class GameScene extends Phaser.Scene {
       this.combatTimer.remove(false);
       this.combatTimer = null;
     }
+    if (this.enemyAttackTimer) {
+      this.enemyAttackTimer.remove(false);
+      this.enemyAttackTimer = null;
+    }
     if (this.viewContainer) {
       this.viewContainer.destroy(true);
     }
@@ -333,6 +337,10 @@ export default class GameScene extends Phaser.Scene {
         this.combatTimer.remove(false);
         this.combatTimer = null;
       }
+      if (this.enemyAttackTimer) {
+        this.enemyAttackTimer.remove(false);
+        this.enemyAttackTimer = null;
+      }
       this.gameState.currentEncounter = null;
       if (isWin) {
         const { damage, defenseGain } = this.combatSystem.applyWin(this.gameState);
@@ -362,6 +370,33 @@ export default class GameScene extends Phaser.Scene {
         timerText.setText(`남은 시간: ${(remainingMs / 1000).toFixed(1)}초`);
         if (remainingMs <= 0) {
           finishCombat(false);
+        }
+      },
+    });
+
+    this.enemyAttackTimer = this.time.addEvent({
+      delay: stats.attackIntervalMs,
+      loop: true,
+      callback: () => {
+        if (combatEnded) return;
+        const hitDamage = this.combatSystem.applyEnemyHit(this.gameState, stats.attack);
+        this.updateStatusBar();
+        this.tweens.add({
+          targets: enemy,
+          scale: enemyScale * 1.15,
+          duration: 100,
+          yoyo: true,
+        });
+        this.cameras.main.shake(100, 0.008);
+        this.showToast(`${encounter.enemyName}의 공격! 체력 -${hitDamage}`);
+        if (this.gameState.health <= 0) {
+          combatEnded = true;
+          this.combatTimer?.remove(false);
+          this.enemyAttackTimer?.remove(false);
+          this.combatTimer = null;
+          this.enemyAttackTimer = null;
+          this.gameState.currentEncounter = null;
+          this.showResult(false, 0);
         }
       },
     });
