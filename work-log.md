@@ -50,3 +50,5 @@
 2026-12-08T01:53:54+09:00 / 열매 획득 시 체력 +5 증가 및 CREDITS.md 생성 / js/scenes/GameScene.js, CREDITS.md / collectBerry()에서 열매 획득 시 체력 +5 추가, assets/images 21종과 assets/audio 2종을 정리한 CREDITS.md 작성
 
 2026-12-08T02:13:46+09:00 / 열매 수량 누적 없이 획득 시 체력만 회복하도록 요구사항 정리 / spec.md, tasks.md, prompt.txt, work-log.md / 현재 코드가 이미 열매를 수량으로 세지 않고 획득 시 체력 +5만 적용하므로 동작은 유지하고 명세와 작업 기준을 실제 구현 및 요청에 맞춤
+
+2026-12-08T02:22:22+09:00 / 실패 화면에서 남은 병력 표시 제거 / js/scenes/ResultScene.js, tasks.md, prompt.txt, work-log.md / 요청한 출시 항목은 spec.md 맨 아래에 이미 있어 유지하고 성공 화면은 그대로 두면서 실패 화면에서만 남은 병력을 숨김

@@ -24,11 +24,13 @@ export default class ResultScene extends Phaser.Scene {
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    this.add.text(270, 400, `남은 병력: ${this.remainingTroops}`, {
-      color: '#fff7df',
-      fontFamily: 'sans-serif',
-      fontSize: '30px',
-    }).setOrigin(0.5);
+    if (this.isSuccess) {
+      this.add.text(270, 400, `남은 병력: ${this.remainingTroops}`, {
+        color: '#fff7df',
+        fontFamily: 'sans-serif',
+        fontSize: '30px',
+      }).setOrigin(0.5);
+    }
 
     const retryButton = this.add.text(270, 540, '다시 하기', {
       backgroundColor: '#d98a3d',
