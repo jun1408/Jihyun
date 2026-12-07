@@ -3,6 +3,7 @@ import CombatSystem from '../combat/CombatSystem.js';
 import PlayerInput from '../input/PlayerInput.js';
 import GameState, { MAX_DAYS } from '../state/GameState.js';
 import { ASSETS, MAPS } from '../assets/AssetCatalog.js';
+import { playButtonClick, playCombatSolemn, playLeafRustle } from '../assets/audio.js';
 
 const COLORS = {
   forest: 0x5fa85b,
@@ -140,6 +141,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     this.playerInput.bind(tree, () => {
+      playLeafRustle();
       this.tweens.add({
         targets: tree,
         scaleX: 0.37,
@@ -288,6 +290,7 @@ export default class GameScene extends Phaser.Scene {
   renderCombat() {
     this.currentView = 'combat';
     this.resetView();
+    playCombatSolemn();
     const encounter = this.gameState.currentEncounter ?? {
       direction: this.gameState.selectedDirection ?? 'up',
       enemyKey: this.map.enemy,
@@ -506,7 +509,10 @@ export default class GameScene extends Phaser.Scene {
       align: 'center',
     }).setOrigin(0.5);
     const zone = this.add.zone(0, 0, width, height);
-    this.playerInput.bind(zone, callback);
+    this.playerInput.bind(zone, () => {
+      playButtonClick();
+      callback();
+    });
     container.add([shadow, face, text, zone]);
     return container;
   }

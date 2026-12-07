@@ -1,4 +1,5 @@
 import { ASSETS, MAPS, preloadImages } from '../assets/AssetCatalog.js';
+import { playButtonClick } from '../assets/audio.js';
 
 const COLORS = {
   forest: 0x5fa85b,
@@ -70,7 +71,10 @@ export default class StartScene extends Phaser.Scene {
 
     const manualZone = this.add.zone(270, 400, 340, 108)
       .setInteractive({ useHandCursor: true });
-    manualZone.on('pointerdown', () => this.openManualModal());
+    manualZone.on('pointerdown', () => {
+      playButtonClick();
+      this.openManualModal();
+    });
 
     this.add.image(126, 620, ASSETS.baseCamp).setScale(0.32);
     this.add.image(430, 620, ASSETS.playerObserver).setScale(0.32);
@@ -130,6 +134,7 @@ export default class StartScene extends Phaser.Scene {
     const closeZone = this.add.zone(270, 692, 220, 64)
       .setInteractive({ useHandCursor: true });
     closeZone.on('pointerdown', () => {
+      playButtonClick();
       overlay.destroy(true);
       this.manualOverlay = null;
     });
@@ -163,6 +168,7 @@ export default class StartScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
 
     startButton.on('pointerdown', () => {
+      playButtonClick();
       this.scene.start('GameScene', { stage: 1 });
     });
   }

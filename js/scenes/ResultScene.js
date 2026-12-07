@@ -1,3 +1,5 @@
+import { playButtonClick } from '../assets/audio.js';
+
 export default class ResultScene extends Phaser.Scene {
   constructor() {
     super('ResultScene');
@@ -37,6 +39,7 @@ export default class ResultScene extends Phaser.Scene {
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
     retryButton.on('pointerdown', () => {
+      playButtonClick();
       this.scene.start('GameScene', { stage: this.stage });
     });
 

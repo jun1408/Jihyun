@@ -40,3 +40,5 @@
 2026-12-08T00:56:48+09:00 / 동물 반격(토끼 약함·맷돼지 비슷·호랑이 강함) 및 사용 설명서 팝업 화면 구현 / js/combat/CombatSystem.js, js/scenes/GameScene.js, js/scenes/StartScene.js / CombatSystem에 동물별 체력·공격력·공격 주기 정의 및 GameScene 전투 중 실시간 반격 타이머·연출 추가, StartScene 사용 설명서 칸 클릭 시 요청 문구 3항목 팝업 표시 및 닫기 기능 구현
 
 2026-12-08T01:13:16+09:00 / 사용 설명서 칸 축소 및 Web Audio API 효과음 모듈 생성 / js/scenes/StartScene.js, js/assets/audio.js / 사용 설명서 박스 크기 축소(340x108), 게임 코드 연동 없이 Web Audio API 기반 3종 효과음(나뭇잎 2초·대치 5초·클릭 0.1초) 모듈 생성
+
+2026-12-08T01:16:18+09:00 / 효과음 볼륨 0.5·반복 효과음 피치 변동·각 씬 연동 / js/assets/audio.js, js/scenes/StartScene.js, js/scenes/GameScene.js, js/scenes/ResultScene.js / MASTER_VOLUME 0.5 적용 및 나무·전투 효과음에 미세 피치 변동 추가(버튼음은 피치 고정), 모든 효과음 재생 코드를 audio.js에 모으고 각 씬의 나무 클릭·전투 대치·버튼 클릭 시점에 연결
