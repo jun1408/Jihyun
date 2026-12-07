@@ -49,26 +49,26 @@ export default class StartScene extends Phaser.Scene {
     // 사용 설명서 칸 (누르면 설명서 화면 표시)
     const manualBox = this.add.graphics();
     manualBox.fillStyle(COLORS.sky, 0.9);
-    manualBox.fillRoundedRect(40, 332, 460, 180, 18);
+    manualBox.fillRoundedRect(100, 346, 340, 108, 18);
     manualBox.lineStyle(4, COLORS.earth, 1);
-    manualBox.strokeRoundedRect(40, 332, 460, 180, 18);
+    manualBox.strokeRoundedRect(100, 346, 340, 108, 18);
 
-    this.add.text(270, 376, '사용 설명서', {
+    this.add.text(270, 382, '사용 설명서', {
       color: '#243A5E',
       fontFamily: 'Pretendard, sans-serif',
-      fontSize: '22px',
+      fontSize: '20px',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    this.add.text(270, 440, '눌러서 게임 방법 보기', {
+    this.add.text(270, 424, '눌러서 게임 방법 보기', {
       align: 'center',
       color: '#9A633F',
       fontFamily: 'Pretendard, sans-serif',
-      fontSize: '17px',
+      fontSize: '15px',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    const manualZone = this.add.zone(270, 422, 460, 180)
+    const manualZone = this.add.zone(270, 400, 340, 108)
       .setInteractive({ useHandCursor: true });
     manualZone.on('pointerdown', () => this.openManualModal());
 
