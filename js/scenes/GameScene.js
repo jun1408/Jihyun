@@ -101,6 +101,10 @@ export default class GameScene extends Phaser.Scene {
   }
 
   resetView() {
+    if (this.combatTimer) {
+      this.combatTimer.remove(false);
+      this.combatTimer = null;
+    }
     if (this.viewContainer) {
       this.viewContainer.destroy(true);
     }
@@ -289,12 +293,14 @@ export default class GameScene extends Phaser.Scene {
     this.addBackground(encounter.isNight ? this.map.actionNight : this.map.actionDay);
     this.addViewTitle(`${DIRECTIONS[encounter.direction].label} · ${encounter.enemyName} 출현`);
 
-    const hpByEnemy = { 'enemy-rabbit': 3, 'enemy-boar': 4, 'enemy-tiger': 5 };
-    let enemyHp = hpByEnemy[encounter.enemyKey] ?? 3;
+    const stats = this.combatSystem.getEnemyStats(encounter.enemyKey);
+    let enemyHp = stats.hp;
+    let remainingMs = stats.timeLimitMs;
+    let combatEnded = false;
 
     const enemyScale = encounter.enemyKey === 'enemy-tiger' ? 0.62 : 0.58;
     const enemy = this.add.image(270, 410, encounter.enemyKey).setScale(enemyScale);
-    const hpText = this.add.text(270, 210, `${encounter.enemyName} 체력: ${enemyHp}`, {
+    const hpText = this.add.text(170, 210, `${encounter.enemyName} 체력: ${enemyHp}`, {
       color: '#F6E7B5',
       backgroundColor: '#9A633F',
       fontFamily: 'Pretendard, sans-serif',
@@ -302,8 +308,16 @@ export default class GameScene extends Phaser.Scene {
       fontStyle: 'bold',
       padding: { x: 14, y: 8 },
     }).setOrigin(0.5);
+    const timerText = this.add.text(390, 210, `남은 시간: ${(remainingMs / 1000).toFixed(1)}초`, {
+      color: '#F6E7B5',
+      backgroundColor: '#E8753D',
+      fontFamily: 'Pretendard, sans-serif',
+      fontSize: '18px',
+      fontStyle: 'bold',
+      padding: { x: 14, y: 8 },
+    }).setOrigin(0.5);
     const sword = this.add.image(390, 720, ASSETS.swordReady).setScale(0.5);
-    const guide = this.add.text(270, 820, '동물을 처치해야 이동할 수 있습니다 (화면 터치 공격)', {
+    const guide = this.add.text(270, 820, '시간 안에 처치하세요! (능력치 보너스: +' + this.gameState.defense + ')', {
       color: '#F6E7B5',
       backgroundColor: '#243A5E',
       fontFamily: 'Pretendard, sans-serif',
@@ -311,8 +325,49 @@ export default class GameScene extends Phaser.Scene {
       padding: { x: 18, y: 12 },
     }).setOrigin(0.5);
     const attackZone = this.add.zone(270, 515, 540, 650);
+
+    const finishCombat = (isWin) => {
+      if (combatEnded) return;
+      combatEnded = true;
+      if (this.combatTimer) {
+        this.combatTimer.remove(false);
+        this.combatTimer = null;
+      }
+      this.gameState.currentEncounter = null;
+      if (isWin) {
+        const { damage, defenseGain } = this.combatSystem.applyWin(this.gameState);
+        this.updateStatusBar();
+        if (this.gameState.health <= 0) {
+          this.showResult(false, 0);
+          return;
+        }
+        this.showToast(`${encounter.enemyName} 처치! 체력 -${damage}, 능력치 +${defenseGain}`);
+      } else {
+        const { damage } = this.combatSystem.applyFail(this.gameState);
+        this.updateStatusBar();
+        if (this.gameState.health <= 0) {
+          this.showResult(false, 0);
+          return;
+        }
+        this.showToast(`${encounter.enemyName}에게 패배! 체력 -${damage}`);
+      }
+      this.time.delayedCall(450, () => this.renderObserver());
+    };
+
+    this.combatTimer = this.time.addEvent({
+      delay: 100,
+      loop: true,
+      callback: () => {
+        remainingMs = Math.max(0, remainingMs - 100);
+        timerText.setText(`남은 시간: ${(remainingMs / 1000).toFixed(1)}초`);
+        if (remainingMs <= 0) {
+          finishCombat(false);
+        }
+      },
+    });
+
     this.playerInput.bind(attackZone, () => {
-      if (enemyHp <= 0) return;
+      if (combatEnded || enemyHp <= 0) return;
       sword.setTexture(ASSETS.swordSwing).setScale(0.5);
       this.time.delayedCall(150, () => sword.setTexture(ASSETS.swordReady).setScale(0.5));
       enemyHp -= 1;
@@ -324,12 +379,10 @@ export default class GameScene extends Phaser.Scene {
         yoyo: true,
       });
       if (enemyHp <= 0) {
-        this.gameState.currentEncounter = null;
-        this.showToast(`${encounter.enemyName} 처치!`);
-        this.time.delayedCall(250, () => this.renderObserver());
+        finishCombat(true);
       }
     });
-    this.viewContainer.add([enemy, hpText, sword, guide, attackZone]);
+    this.viewContainer.add([enemy, hpText, timerText, sword, guide, attackZone]);
   }
 
   renderBuilding() {

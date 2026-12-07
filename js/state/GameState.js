@@ -6,11 +6,11 @@ export default class GameState {
     this.day = 1;
     this.isNight = false;
     this.health = 100;
+    this.defense = 0;
     this.wood = 0;
     this.blocks = 0;
     this.berries = 0;
     this.berryOnGround = false;
-    this.hasSword = false;
     this.selectedDirection = null;
     this.currentEncounter = null;
     this.walls = {

@@ -32,3 +32,5 @@
 2026-12-08T00:28:24+09:00 / 전투 대치 중 이탈 방지·열매/동물 빈도 완화·10일 내 4벽 완성 규칙 적용 / spec.md, tasks.md, js/state/GameState.js, js/scenes/GameScene.js / 전투 화면 뒤로가기 제거 및 처치 후 복귀 구현, 열매 자동 드롭 제거 및 나무 드롭률 12%로 하향, 동물 출현 주기 25초로 완화, 10일 제한 및 4벽 완성 시 스테이지 진행/성공 판정 구현
 
 2026-12-08T00:35:23+09:00 / tasks.md에서 관찰자 시점·방향 전환 섹션 제거 및 구현 완료 항목 체크 / tasks.md / 요청에 따라 2번 섹션 제거 후 2~6번으로 재정렬, 현재 코드(PlayerInput, GameState, GameScene, ResultScene)에서 실제 구현된 항목만 [x] 표시
+
+2026-12-08T00:39:36+09:00 / 검 제작 제거 및 전투 승패·체력/능력치 시스템 구현 / spec.md, tasks.md, js/state/GameState.js, js/combat/CombatSystem.js, js/scenes/GameScene.js / 명세·작업목록·상태에서 검 제작 제거, CombatSystem에 패배 시 체력 -30 및 승리 시 체력 -10(이후 승리마다 방어력 +3으로 피해 3씩 감소) 로직 구현, GameScene에 전투 제한 시간 타이머 및 체력 0 이하 실패 처리 연결
